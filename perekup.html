@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Перекуп</title>
+<style>
+:root{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+button,input{font-family:inherit}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0d0f14}
+#phone{--bg:#f2f2f7;--card:#fff;--ink:#000;--mut:#8e8e93;--sep:#e5e5ea;--nav:rgba(242,242,247,.85);--blue:#0a84ff;--green:#30d158;--red:#ff453a;
+position:relative;width:390px;height:844px;max-height:100vh;border-radius:48px;overflow:hidden;color:var(--ink);
+background:linear-gradient(160deg,#3d6bff,#8f5bff 45%,#ff7ab6);box-shadow:0 0 0 10px #1c1c1e,0 30px 80px #0008}
+#phone.dark{--bg:#000;--card:#1c1c1e;--ink:#fff;--sep:#38383a;--nav:rgba(0,0,0,.8)}
+@media(max-width:500px){body{display:block}#phone{width:100vw;height:100dvh;max-height:none;border-radius:0;box-shadow:none}}
+
+#status{position:absolute;top:0;left:0;right:0;height:50px;padding:16px 30px 0;display:flex;justify-content:space-between;font-size:15px;font-weight:600;color:#fff;z-index:50;pointer-events:none;transition:color .3s}
+.inapp #status{color:var(--ink)}
+.bat{display:inline-block;width:24px;height:12px;border:1.5px solid currentColor;border-radius:4px;vertical-align:-1px;margin-left:4px;position:relative}
+.bat::after{content:"";position:absolute;inset:1.5px;background:currentColor;border-radius:1.5px}
+#bar{position:absolute;bottom:8px;left:50%;width:140px;height:5px;margin-left:-70px;border-radius:3px;background:#fff;z-index:60;cursor:pointer;transition:background .3s}
+#bar::after{content:"";position:absolute;inset:-14px}
+.inapp #bar{background:var(--ink)}
+
+#home{position:absolute;inset:0;padding:64px 22px 0;display:grid;grid-template-columns:repeat(4,1fr);align-content:start;gap:0 10px;transition:transform .5s cubic-bezier(.32,.72,0,1),filter .5s}
+.inapp #home{transform:scale(.9);filter:blur(6px)}
+#widget{grid-column:1/-1;height:96px;margin-bottom:20px;border-radius:22px;background:rgba(255,255,255,.22);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);color:#fff;padding:12px 18px;display:flex;flex-direction:column;justify-content:center}
+#widget b{font-size:30px;letter-spacing:-.5px}
+#widget span{font-size:13px;opacity:.85}
+.ic{display:flex;flex-direction:column;align-items:center;gap:6px;color:#fff;font-size:11px;border:0;background:none;padding:0 0 16px;cursor:pointer}
+.ic i{width:60px;height:60px;border-radius:14px;display:grid;place-items:center;font-size:30px;font-style:normal;box-shadow:0 2px 8px #0003;transition:transform .18s cubic-bezier(.32,.72,0,1)}
+.ic:active i{transform:scale(.86)}
+.av{background:#fff;grid-template-columns:1fr 1fr;gap:6px;padding:13px}
+.av u{border-radius:50%}
+.av u:nth-child(1){background:#04e061}.av u:nth-child(2){background:#0af}.av u:nth-child(3){background:#965eeb}.av u:nth-child(4){background:#ff4053}
+
+.app{position:absolute;inset:0;background:var(--bg);overflow:hidden;opacity:0;transform:scale(.12);pointer-events:none;border-radius:44px;
+transition:transform .5s cubic-bezier(.32,.72,0,1),opacity .3s,border-radius .5s}
+.app.open{opacity:1;transform:none;pointer-events:auto;border-radius:0}
+.nav{position:absolute;top:0;left:0;right:0;z-index:5;padding:50px 16px 8px;display:flex;justify-content:space-between;align-items:flex-end;background:var(--nav);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+.nav h1{margin:0;font-size:34px;letter-spacing:-.6px}
+.nb{border:0;background:var(--blue);color:#fff;border-radius:99px;padding:8px 15px;font-size:14px;font-weight:600;cursor:pointer;transition:transform .12s}
+.nb:active{transform:scale(.93)}
+.scroll{position:absolute;inset:0;overflow-y:auto;padding:104px 16px 40px;-webkit-overflow-scrolling:touch}
+.fresh .scroll>*{animation:rise .5s both}
+.fresh .scroll>:nth-child(2){animation-delay:.06s}.fresh .scroll>:nth-child(3){animation-delay:.12s}
+.fresh .scroll>:nth-child(4){animation-delay:.18s}.fresh .scroll>:nth-child(n+5){animation-delay:.24s}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@keyframes fill{from{width:0}to{width:100%}}
+
+.card{background:var(--card);border-radius:16px;padding:14px;margin-bottom:12px}
+.card p{margin:8px 0 10px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.price{font-weight:700;font-size:17px}
+.mut{color:var(--mut);font-size:14px}
+.num{display:block;font-size:19px;font-weight:700;margin-top:4px}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap}
+.pill.ok{background:#30d15826;color:#23a14a}.pill.crack{background:#ff9f0a26;color:#d67e00}
+.pill.broken{background:#ff453a26;color:#e0362c}.pill.locked{background:#bf5af226;color:#a13fd6}
+.pill.unk{background:var(--sep);color:var(--mut)}
+.btn{border:0;border-radius:12px;background:var(--blue);color:#fff;font-size:15px;font-weight:600;padding:10px 16px;cursor:pointer;transition:transform .12s,opacity .2s}
+.btn:active{transform:scale(.95)}.btn:disabled{opacity:.35}
+.btn.gray{background:var(--sep);color:var(--ink)}.btn.green{background:var(--green)}
+input[type=number]{width:110px;padding:9px;border:1px solid var(--sep);border-radius:10px;background:var(--bg);color:var(--ink);font-size:15px;margin-right:6px}
+.seg{display:flex;background:var(--sep);border-radius:9px;padding:2px;margin-bottom:14px}
+.seg button{flex:1;border:0;background:none;color:var(--ink);padding:7px;border-radius:7px;font-size:13px;font-weight:600;transition:background .25s}
+.seg .on{background:var(--card);box-shadow:0 1px 3px #0002}
+.pb{height:6px;border-radius:3px;background:var(--sep);overflow:hidden;margin:6px 0}
+.pb b{display:block;height:100%;width:0;background:var(--blue);border-radius:3px}
+.empty{text-align:center;color:var(--mut);padding:50px 10px}
+.in{color:var(--green)}
+
+.bcard{border-radius:20px;padding:20px;color:#fff;background:linear-gradient(135deg,#0a84ff,#5e5ce6 60%,#bf5af2);display:flex;flex-direction:column;gap:6px;margin-bottom:12px;box-shadow:0 10px 24px #5e5ce655}
+.bcard b{font-size:34px;letter-spacing:-.5px}
+.bcard em{opacity:.8;font-style:normal;letter-spacing:2px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+h3{margin:8px 4px 8px;font-size:15px;color:var(--mut)}
+.grp{background:var(--card);border-radius:14px;overflow:hidden;margin-bottom:14px}
+.row{display:flex;justify-content:space-between;align-items:center;width:100%;padding:13px 14px;border:0;border-bottom:.5px solid var(--sep);background:none;color:var(--ink);font-size:16px;text-align:left}
+.row small{display:block;color:var(--mut);font-size:12px}
+.grp .row:last-child{border:0}
+.red{color:var(--red);cursor:pointer}
+.sw{position:relative;width:51px;height:31px;flex:none}
+.sw input{opacity:0;position:absolute;inset:0;margin:0;z-index:1}
+.sw s{position:absolute;inset:0;border-radius:16px;background:#8e8e9355;transition:background .25s}
+.sw s::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px #0004;transition:transform .25s cubic-bezier(.32,.72,0,1)}
+.sw input:checked+s{background:var(--green)}.sw input:checked+s::after{transform:translateX(20px)}
+
+.banner{position:absolute;top:8px;left:10px;right:10px;z-index:100;background:rgba(40,40,45,.92);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);color:#fff;border-radius:22px;padding:12px 16px;display:flex;flex-direction:column;gap:2px;font-size:14px;transform:translateY(-150%);transition:transform .55s cubic-bezier(.32,.72,0,1)}
+.banner.in{transform:none}
+@media(prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;animation-duration:.01ms!important}}
+
+#app-avito .nav{padding:52px 16px 10px;align-items:center}
+#app-avito .nav h1{font-size:26px}
+#app-avito .scroll{padding:104px 14px 120px}
+.lnk{border:0;background:none;color:var(--ink);font-size:16px;font-weight:500;cursor:pointer;padding:6px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px 12px}
+.ad{cursor:pointer;min-width:0}
+.ph{position:relative;aspect-ratio:1;border-radius:14px;overflow:hidden;background:var(--sep)}
+.ph svg{display:block;width:100%;height:100%}
+.bd{position:absolute;left:0;bottom:10px;background:#3cc65a;color:#fff;font-size:11px;font-weight:600;padding:5px 13px 5px 11px;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 50%,calc(100% - 8px) 100%,0 100%,5px 50%)}
+.bd.s{position:static;display:inline-block;margin:6px 0}
+.tt{display:flex;justify-content:space-between;gap:6px;margin-top:8px}
+.tt b{font-size:15px;font-weight:500;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hb{border:0;background:none;color:var(--mut);font-size:20px;padding:0;align-self:flex-start;transition:transform .2s,color .2s}
+.hb.on,.rb.on{color:#ff4053}
+.hb.on{transform:scale(1.15)}
+.pr{font-size:17px;font-weight:700;margin:2px 0 4px}
+.ad .mut{font-size:13px;line-height:1.45}
+.mut2{color:var(--mut);font-size:12px;opacity:.8}
+.st{color:#ffc107}
+.tabs{position:absolute;left:0;right:0;bottom:0;z-index:6;display:flex;padding:8px 4px 26px;background:var(--nav);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:.5px solid var(--sep)}
+.tabs button{flex:1;border:0;background:none;color:var(--mut);font-size:10.5px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;transition:color .2s}
+.tabs .on{color:var(--ink)}
+.ti{position:relative;height:26px;font-size:20px;display:grid;place-items:center}
+.ti em{position:absolute;top:-4px;right:-12px;background:#ff4053;color:#fff;font-style:normal;font-size:11px;border-radius:9px;min-width:17px;padding:1px 4px}
+.lg{display:grid;grid-template-columns:1fr 1fr;gap:3px;width:24px;height:24px}
+.lg u{border-radius:50%}
+.lg u:nth-child(1){background:#04e061}.lg u:nth-child(2){background:#0af}.lg u:nth-child(3){background:#965eeb}.lg u:nth-child(4){background:#ff4053}
+.ava{width:26px;height:26px;border-radius:50%;background:#8aa0b5;color:#fff;font-size:13px;display:grid;place-items:center}
+.mine{display:flex;gap:12px}
+.mph{width:96px;height:96px;flex:none;border-radius:12px;overflow:hidden}
+.mph svg{width:100%;height:100%;display:block}
+.mi{flex:1;min-width:0}
+.mi>b{display:block;margin-bottom:4px}
+.mi .mut{margin:4px 0}
+.mi input[type=number]{width:96px}
+#det{position:absolute;inset:0;z-index:20;background:var(--bg);transform:translateX(100%);transition:transform .45s cubic-bezier(.32,.72,0,1);display:flex;flex-direction:column}
+#det.on{transform:none}
+.dscroll{flex:1;overflow-y:auto}
+.dph{position:relative;aspect-ratio:1}
+.dph svg{width:100%;height:100%;display:block}
+.rb{position:absolute;top:54px;width:38px;height:38px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:22px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.rb.l{left:14px}.rb.r{right:14px}
+.dpad{padding:14px 16px 24px}
+.dpr{font-size:28px;font-weight:700}
+.dpad h2{margin:2px 0 14px;font-size:20px;font-weight:600}
+.dpad p{margin:0 0 16px;line-height:1.45}
+.sell{display:flex;gap:12px;align-items:center;background:var(--card);padding:12px;border-radius:14px;margin-bottom:14px}
+.sell i{width:44px;height:44px;border-radius:50%;background:#0af;color:#fff;font-style:normal;font-weight:700;display:grid;place-items:center;font-size:18px}
+.dbar{padding:10px 16px 30px;background:var(--nav);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:.5px solid var(--sep)}
+.btn.big{width:100%;padding:14px;font-size:17px;border-radius:14px}
+
+.avi{overflow:hidden;background:#fff}
+.lg{display:block}
+.dbar{display:flex;gap:10px}
+.dbar .btn{flex:1}.dbar .btn.gray{flex:0 0 38%}
+#chat,#insp{position:absolute;inset:0;z-index:25;background:var(--bg);transform:translateX(100%);transition:transform .45s cubic-bezier(.32,.72,0,1);display:flex;flex-direction:column}
+#insp{z-index:30;transform:translateY(100%)}
+#chat.on,#insp.on{transform:none}
+.chh{display:flex;align-items:center;gap:10px;padding:52px 14px 10px;background:var(--nav);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:.5px solid var(--sep)}
+.chn{flex:1;display:flex;flex-direction:column;min-width:0}
+.chp{font-weight:700}
+.msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px}
+.m{max-width:78%;padding:9px 13px;border-radius:18px;font-size:15px;line-height:1.35;animation:rise .3s both}
+.m.me{align-self:flex-end;background:var(--blue);color:#fff;border-bottom-right-radius:5px}
+.m.ot{align-self:flex-start;background:var(--card);border-bottom-left-radius:5px}
+.m.sy{align-self:center;background:none;color:var(--mut);font-size:13px;text-align:center;max-width:90%}
+.ty{display:flex;gap:4px;padding:13px}
+.ty u{width:7px;height:7px;border-radius:50%;background:var(--mut);animation:bn 1s infinite}
+.ty u:nth-child(2){animation-delay:.15s}.ty u:nth-child(3){animation-delay:.3s}
+@keyframes bn{50%{transform:translateY(-4px);opacity:.5}}
+.cf{padding:8px 14px 30px;background:var(--nav);border-top:.5px solid var(--sep)}
+.chips{display:flex;gap:8px}
+.chip{flex:1;border:0;border-radius:99px;padding:8px;background:var(--sep);color:var(--ink);font-weight:600;font-size:14px;cursor:pointer}
+.cin{display:flex;gap:8px;margin-top:8px}
+.cin input{flex:1;width:auto;margin:0}
+.cin .btn{flex:1;padding:10px 8px;margin:0}
+.cn{text-align:center;margin:4px 0}
+.tmr{text-align:center;color:var(--mut);font-size:13px;margin:-4px 0 12px}
+.btn.red{background:var(--red);margin-top:6px}
+.btn.sm{padding:7px 12px;font-size:13px;margin:0}
+.re{color:var(--red)!important}
+.spin{display:inline-block;width:18px;height:18px;border:2px solid var(--sep);border-top-color:var(--blue);border-radius:50%;animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.walls{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+.wl{aspect-ratio:3/4;border-radius:14px;border:3px solid transparent;cursor:pointer;transition:transform .25s cubic-bezier(.32,.72,0,1),border-color .25s}
+.wl.on{border-color:var(--blue);transform:scale(.94)}
+
+.steps{display:flex;gap:6px;margin:6px 0 10px}
+.sd{flex:1;height:5px;border-radius:3px;background:var(--sep);transition:background .3s}
+.sd.ok{background:var(--green)}.sd.on{background:var(--blue)}
+.hold{position:relative;overflow:hidden;width:100%;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.hb2{position:absolute;left:0;top:0;height:100%;width:0;background:rgba(255,255,255,.35);pointer-events:none}
+.qb{transition:width .6s}
+</style>
+</head>
+<body>
+<div id="phone">
+  <div id="status"><b id="clk"></b><span>5G<em class="bat"></em></span></div>
+
+  <div id="home">
+    <div id="widget"></div>
+    <button class="ic" onclick="openApp('avito',this)"><i class="avi" id="ico-av"></i>Авито</button>
+    <button class="ic" onclick="openApp('repair',this)"><i style="background:linear-gradient(#ffb340,#ff7a00)"><svg viewBox="0 0 24 24" width="32" height="32" fill="#fff"><path d="M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4z"/></svg></i>Ремонт</button>
+    <button class="ic" onclick="openApp('fw',this)"><i style="background:linear-gradient(#48484a,#1c1c1e)"><svg viewBox="0 0 24 24" width="32" height="32" fill="#fff"><path d="M7 2v11h3v9l7-12h-4l4-8z"/></svg></i>Прошивка</button>
+    <button class="ic" onclick="openApp('bank',this)"><i style="background:linear-gradient(#34d399,#059669)"><svg viewBox="0 0 24 24" width="32" height="32" fill="#fff"><path d="M20 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z"/></svg></i>Банк</button>
+    <button class="ic" onclick="openApp('set',this)"><i style="background:linear-gradient(#c7c7cc,#8e8e93)"><svg viewBox="0 0 24 24" width="32" height="32" fill="#fff"><circle cx="12" cy="12" r="9" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="3.5 3.57"/><circle cx="12" cy="12" r="6" fill="none" stroke="#fff" stroke-width="3.2"/></svg></i>Настройки</button>
+    <button class="ic" onclick="openApp('quests',this)"><i style="background:linear-gradient(#a78bfa,#6d28d9)"><svg viewBox="0 0 24 24" width="32" height="32" fill="#fff"><circle cx="12" cy="12" r="9" fill="none" stroke="#fff" stroke-width="2.2"/><circle cx="12" cy="12" r="5" fill="none" stroke="#fff" stroke-width="2.2"/><circle cx="12" cy="12" r="1.8"/></svg></i>Задания</button>
+  </div>
+
+  <section class="app" id="app-avito"><div class="nav" id="n-avito"></div><div class="scroll" id="c-avito"></div><div class="tabs" id="tabs-avito"></div><div id="det"></div><div id="chat"></div><div id="insp"></div></section>
+  <section class="app" id="app-repair"><div class="nav"><h1>Ремонт</h1></div><div class="scroll" id="c-repair"></div></section>
+  <section class="app" id="app-fw"><div class="nav"><h1>Прошивка</h1></div><div class="scroll" id="c-fw"></div></section>
+  <section class="app" id="app-bank"><div class="nav"><h1>Банк</h1></div><div class="scroll" id="c-bank"></div></section>
+  <section class="app" id="app-set"><div class="nav"><h1>Настройки</h1></div><div class="scroll" id="c-set"></div></section>
+  <section class="app" id="app-quests"><div class="nav"><h1>Задания</h1></div><div class="scroll" id="c-quests"></div></section>
+
+  <div id="bar" onclick="home()"></div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const MODELS=[["iPhone 11",24000,1],["iPhone 12",35000,1],["iPhone 12 mini",27000,1],["iPhone 13 Pro",50000,1],["iPhone XR",17000,1],["iPhone 15",62000,1],["Samsung S21",28000,0],["Samsung A52",16000,0],["Xiaomi Redmi K40",15000,0],["Pixel 6",25000,0]];
+const IOSC=[["#8fb6e0","Голубой"],["#2b2b2e","Чёрный"],["#e8e4dc","Белый"],["#d9b7c4","Розовый"],["#4a5d52","Зелёный"]];
+const ANDC=[["#1e1e22","Чёрный"],["#b9c3d3","Серебристый"],["#5b6b8c","Синий"]];
+const BGS=["#c9a36b","#e9e6df","#2b2f3a","#a8b5c4","#d9c3a5"];
+const NAMES=["Дмитрий","Ethan","Адиль","Виталий","Мария","Сергей","Алина","Павел"];
+const LOCS=["Степная ул., 1","С. Вилино, ул. Ленина","Пр. Мира, 14","Мкр. Северный","Центральный р-н"];
+const AGES=["Сегодня","Вчера","3 дня назад","7 дней назад"];
+const HRT='<svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
+const ICL='<svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor"><path d="M3 5h18v2H3zM3 11h18v2H3zM3 17h18v2H3z"/></svg>',ICM='<svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor"><path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>';
+const C={ok:["Целый","ok",1],crack:["Треснул экран","crack",.72],broken:["Не включается","broken",.5],locked:["Заблокирован","locked",.35]};
+const DESC={ok:"Телефон в отличном состоянии, всё работает, без нареканий.",crack:"Упал, треснуло стекло. Сенсор работает, остальное в порядке.",broken:"Не включается, причину не выяснял. Продаю как есть.",locked:"Заблокирован, пароль не помню. Нужна прошивка.",hid:"Продаю телефон. Подробности при встрече. Торг не предлагать."};
+const FIX={crack:.12,broken:.25},FW=.2,BAT=.08,T={fix:1800,fw:3200,bat:1500},JL={fix:"Ремонт",fw:"Прошивка",bat:"Замена АКБ"};
+const jl=j=>JL[j]||"Ремонт",dur=j=>T[j]||1800;
+const DEF={cam:["Не работает камера",.10],btn:["Не работают кнопки",.06],spk:["Не работает динамик",.05],port:["Не работает зарядка",.05],bio:["Не работает Face ID / отпечаток",.12],net:["Не работает Wi-Fi / SIM",.08]};
+const CHK=[["cam","Камера"],["btn","Кнопки питания и громкости"],["spk","Динамик и микрофон"],["port","Разъём зарядки"],["bio","Face ID / отпечаток"],["net","Wi-Fi и SIM"]];
+const WALLS=["linear-gradient(160deg,#3d6bff,#8f5bff 45%,#ff7ab6)","linear-gradient(160deg,#0f2027,#2c5364)","linear-gradient(160deg,#f7971e,#ffd200 60%,#ff7a59)","linear-gradient(160deg,#11998e,#38ef7d)","linear-gradient(160deg,#232526,#414345)","linear-gradient(160deg,#ee9ca7,#ffdde1 55%,#a18cd1)"];
+const AVSVG='<svg viewBox="0 0 60 60" width="100%" height="100%"><rect width="60" height="60" fill="#fff"/><circle cx="23" cy="36" r="13" fill="#04e061"/><circle cx="42" cy="21" r="10" fill="#0af"/><circle cx="20" cy="16" r="7" fill="#965eeb"/><circle cx="43" cy="42" r="7" fill="#ff4053"/></svg>';
+const AVT=AVSVG.replace('<rect width="60" height="60" fill="#fff"/>','');
+let money,day,market,inv,tx,uid,inc,exp,msgs,sold,prof,dark=false,cur=null,tab=0,viewId=null,sortAsc=false,wall=0,nextGen=0,chatId=null,inspId=null,st,qdone,fwS=null,holdT=null;
+const R={};
+const rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const fmt=n=>Math.round(n).toLocaleString("ru-RU");
+const r100=n=>Math.round(n/100)*100;
+const val=p=>p.base*C[p.cond][2]*(0.8+0.2*p.bat/100);
+const pen=(p,all)=>(all?p.defs:p.known).reduce((a,k)=>a+p.base*DEF[k][1]*1.3,0);
+const real=p=>Math.max(val(p)-pen(p,true),p.base*.1);
+const pv=p=>Math.max(val(p)-pen(p,false),p.base*.1);
+const timeStr=()=>new Date().toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"});
+const QUESTS=[
+ {id:"q1",t:"Первая покупка",d:"Купите телефон в Авито",n:1,r:1000,v:()=>st.buy},
+ {id:"q2",t:"Торгаш",d:"Сторгуйтесь с продавцом в чате",n:1,r:1500,v:()=>st.deal},
+ {id:"q3",t:"Дотошный покупатель",d:"Проверьте 4 функции при встрече с продавцом",n:4,r:2000,v:()=>st.chk},
+ {id:"q4",t:"Мастер ремонта",d:"Почините 3 телефона или дефекта",n:3,r:2500,v:()=>st.rep},
+ {id:"q5",t:"Прошивальщик",d:"Самостоятельно прошейте заблокированный телефон",n:1,r:3000,v:()=>st.fw},
+ {id:"q6",t:"Первая продажа",d:"Продайте телефон",n:1,r:2000,v:()=>sold},
+ {id:"q7",t:"Бизнесмен",d:"Продайте 5 телефонов",n:5,r:6000,v:()=>sold},
+ {id:"q8",t:"Не лох",d:"Верните деньги за брак через поддержку Авито",n:1,r:2000,v:()=>st.refund},
+ {id:"q9",t:"В плюсе",d:"Заработайте 10 000 ₽ прибыли с продаж",n:10000,r:5000,v:()=>prof}
+];
+const tmrTxt=()=>{const t=Math.max(0,Math.ceil((nextGen-Date.now())/1000));return Math.floor(t/60)+":"+String(t%60).padStart(2,"0")};
+const ttl=p=>p.name+", "+p.mem+" ГБ";
+const rt=p=>p.rate.toFixed(1).replace(".",",");
+const batTxt=p=>p.ios?p.bat+"%":(p.bat>85?"держит хорошо":p.bat>70?"держит средне":"быстро садится");
+const grade=p=>p.hidden?"Б/у":p.cond==="ok"?(p.bat<85?"Хорошее":"Отличное"):"Требует ремонта";
+function badge(p){const r=p.ask/(p.hidden?p.base*.85:val(p));return r<.85?"Цена ниже рыночной":r<=1.1?"Рыночная цена":""}
+
+function photo(p){
+  const c=p.color[0],g="g"+p.id,back=p.cond==="ok"&&p.back;
+  let s=`<svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a59"/><stop offset="1" stop-color="#6a4cff"/></linearGradient></defs><rect width="200" height="200" fill="${BGS[p.bgi]}"/><g transform="rotate(-12 100 100)"><rect x="62" y="22" width="76" height="156" rx="13" fill="${back?c:"#111"}" stroke="${c}" stroke-width="3"/>`;
+  if(back){
+    s+=p.ios
+      ?`<rect x="67" y="27" width="34" height="34" rx="9" fill="rgba(0,0,0,.2)"/><circle cx="77" cy="37" r="6" fill="#1a1a1a"/><circle cx="91" cy="37" r="6" fill="#1a1a1a"/><circle cx="84" cy="51" r="6" fill="#1a1a1a"/><circle cx="100" cy="112" r="7" fill="#fff" fill-opacity=".4"/>`
+      :`<rect x="70" y="30" width="20" height="44" rx="10" fill="#1a1a1a"/><circle cx="80" cy="42" r="6" fill="#444"/><circle cx="80" cy="62" r="6" fill="#444"/>`;
+  }else{
+    const off=p.cond==="crack"||p.cond==="broken";
+    s+=`<rect x="67" y="27" width="66" height="146" rx="10" fill="${off?"#0a0a0c":"url(#"+g+")"}"/>`;
+    if(p.ios)s+=`<rect x="90" y="30" width="20" height="6" rx="3" fill="#000"/>`;
+    if(p.cond==="ok")for(let i=0;i<12;i++)s+=`<rect x="${74+(i%4)*14}" y="${50+Math.floor(i/4)*17}" width="10" height="10" rx="3" fill="#fff" fill-opacity=".4"/>`;
+    if(p.cond==="locked")s+=`<rect x="90" y="97" width="20" height="16" rx="3" fill="#fff"/><path d="M94 97v-5a6 6 0 0 1 12 0v5" fill="none" stroke="#fff" stroke-width="3"/>`;
+    if(p.cond==="crack")s+=`<path d="M128 30 L108 70 L118 82 L96 118 L104 124 L84 170 M108 70 L84 64 M96 118 L124 128 M118 82 L132 96" stroke="#fff" stroke-width="1.2" fill="none" opacity=".85"/>`;
+  }
+  return s+"</g></svg>";
+}
+
+function card(p){
+  const b=badge(p);
+  return `<div class="ad" onclick="openAd(${p.id})"><div class="ph">${photo(p)}${b?`<span class="bd">${b}</span>`:""}</div>
+  <div class="tt"><b>${ttl(p)}</b><button class="hb ${p.fav?"on":""}" onclick="event.stopPropagation();fav(${p.id})">${HRT}</button></div>
+  <div class="pr">${fmt(p.ask)} ₽</div><div class="mut">${grade(p)}</div>
+  <div class="mut">${p.seller} <span class="st">★</span> ${rt(p)} <i>(${p.rc})</i></div><div class="mut2">${p.loc}</div><div class="mut2">${p.age}</div></div>`;
+}
+const pill=c=>`<span class="pill ${c}">${C[c][0]}</span>`;
+const byId=id=>inv.find(x=>x.id==id);
+
+function initState(){
+  money=30000;day=1;inv=[];msgs=[];sold=0;prof=0;tx=[{d:1,t:"Стартовый баланс",a:30000}];uid=0;inc=30000;exp=0;
+  st={buy:0,deal:0,chk:0,rep:0,fw:0,refund:0};qdone=[];
+  genMarket();
+}
+function save(){
+  try{localStorage.setItem("perekup3",JSON.stringify({money,day,market,inv,tx,uid,inc,exp,msgs,sold,prof,dark,nextGen,wall,st,qdone}))}catch(e){}
+}
+function load(){
+  try{
+    const s=JSON.parse(localStorage.getItem("perekup3"));
+    if(!s||!Array.isArray(s.inv))return false;
+    ({money,day,market,inv,tx,uid,inc,exp,msgs,sold,prof,dark,nextGen,wall,st,qdone}=s);
+    wall=wall||0;nextGen=nextGen||Date.now()+300000;
+    st=st||{buy:0,deal:0,chk:0,rep:0,fw:0,refund:0};qdone=qdone||[];
+    inv.forEach(p=>{if(p.busy){p.busy=0;apply(p)}});
+    return true;
+  }catch(e){return false}
+}
+
+function tr(a,t){
+  money+=a;
+  if(a>0)inc+=a;else exp-=a;
+  tx.unshift({d:day,t:t,a:a});
+  tx=tx.slice(0,60);
+}
+
+function notify(t,m){
+  const b=document.createElement("div");
+  b.className="banner";
+  b.innerHTML="<b>"+t+"</b><span>"+m+"</span>";
+  b.style.top=(8+$("phone").querySelectorAll(".banner").length*72)+"px";
+  $("phone").appendChild(b);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>b.classList.add("in")));
+  setTimeout(()=>{b.classList.remove("in");setTimeout(()=>b.remove(),600)},2800);
+}
+
+function genAd(){
+  const m=MODELS[rnd(0,MODELS.length-1)],mi=rnd(0,2),x=Math.random(),col=m[2]?IOSC:ANDC;
+  const p={id:++uid,ios:m[2],name:m[0],mem:[64,128,256][mi],color:col[rnd(0,col.length-1)],bgi:rnd(0,BGS.length-1),back:Math.random()<.5,
+    base:r100(m[1]*[.92,1,1.12][mi]*(0.92+Math.random()*0.16)),
+    cond:x<.8?"ok":x<.9?"crack":x<.95?"broken":"locked",bat:rnd(62,100),hidden:Math.random()<.3,
+    seller:NAMES[rnd(0,NAMES.length-1)],rate:3.8+Math.random()*1.2,rc:rnd(1,120),loc:LOCS[rnd(0,LOCS.length-1)],age:AGES[rnd(0,AGES.length-1)],
+    fav:0,listed:false,busy:0,defs:[],known:[],chat:[],pat:3,met:0};
+  if(Math.random()<.25){
+    const ks=Object.keys(DEF),n=Math.random()<.7?1:2;
+    while(p.defs.length<n){const k=ks[rnd(0,ks.length-1)];if(!p.defs.includes(k))p.defs.push(k)}
+  }
+  p.ask=Math.max(r100(val(p)*(0.7+Math.random()*0.5)),500);
+  p.cur=p.ask;
+  p.floor=r100(p.ask*(0.8+Math.random()*0.15));
+  return p;
+}
+function genMarket(){
+  market=[];
+  for(let i=0;i<16;i++)market.push(genAd());
+  nextGen=Date.now()+300000;
+}
+function refreshMarket(){
+  const busy=[viewId,chatId,inspId];
+  const kept=market.filter(p=>p.fav||busy.includes(p.id));
+  const rest=market.filter(p=>!kept.includes(p)).slice(0,6);
+  const n=Math.max(6,16-kept.length-rest.length);
+  const fresh=[];
+  for(let i=0;i<n;i++)fresh.push(genAd());
+  market=[...fresh,...kept,...rest];
+  nextGen=Date.now()+300000;
+}
+function tick(){
+  $("clk").textContent=timeStr();
+  if(nextGen-Date.now()<=0){refreshMarket();notify("Авито","Появились новые объявления");render();return}
+  const t=$("tmr");
+  if(t)t.textContent=tmrTxt();
+}
+
+function buy(id){
+  const i=market.findIndex(x=>x.id==id),p=market[i];
+  if(!p)return;
+  if(money<p.cur){notify("Банк","Недостаточно средств");return}
+  tr(-p.cur,"Покупка: "+p.name);st.buy++;
+  market.splice(i,1);
+  p.paid=p.cur;p.hidden=false;p.spent=0;p.wasMet=p.met;
+  const unk=p.defs.filter(k=>!p.known.includes(k));
+  if((p.cond==="ok"||p.cond==="crack")&&unk.length){
+    p.known=p.known.concat(unk);p.brak=true;p.brakDay=day;
+    notify("Брак!","Дома обнаружили: "+unk.map(k=>DEF[k][0].toLowerCase()).join(", "));
+  }
+  p.price=r100(pv(p));
+  delete p.ask;delete p.cur;delete p.floor;p.chat=[];
+  inv.push(p);
+  msgs.unshift({w:p.seller,t:"Спасибо за покупку! "+p.name+" теперь ваш.",d:day,u:1});
+  viewId=chatId=inspId=null;
+  notify("Авито","Куплен "+p.name+". Состояние: "+C[p.cond][0]+", АКБ "+batTxt(p));
+  render();
+}
+
+function openAd(id){viewId=id;render()}
+function closeAd(){viewId=null;render()}
+function fav(id){const p=market.find(x=>x.id==id);if(p){p.fav=p.fav?0:1;render()}}
+function sortTog(){sortAsc=!sortAsc;render()}
+
+function openChat(id){
+  const p=market.find(x=>x.id==id);
+  if(!p)return;
+  if(!p.chat.length)p.chat.push({w:0,t:"Здравствуйте! Телефон ещё продаётся?"},{w:1,t:"Да, продаётся."});
+  chatId=id;render();
+}
+function closeChat(){chatId=null;render()}
+function toChat(id){inspId=null;openChat(id)}
+
+function offer(id,x){
+  const p=market.find(v=>v.id==id);
+  x=Math.round(+x/100)*100;
+  if(!p||p.typing||p.deal||p.pat<=0)return;
+  if(!(x>0)||x>=p.cur){notify("Авито","Предложите цену ниже текущей");return}
+  p.chat.push({w:0,t:"Отдадите за "+fmt(x)+" ₽?"});
+  p.typing=1;p.pat--;
+  render();
+  setTimeout(()=>{
+    p.typing=0;
+    let r;
+    if(x>=p.floor){p.cur=x;p.deal=1;st.deal++;r="Ладно, договорились: "+fmt(x)+" ₽."}
+    else if(x<p.floor*0.8)r=p.pat>0?"Это слишком мало, давайте разумнее.":"Не готов столько отдавать. Моя цена "+fmt(p.cur)+" ₽.";
+    else{
+      const c=Math.max(p.floor,r100((p.cur+x)/2));
+      p.cur=c;
+      r="Могу уступить до "+fmt(c)+" ₽."+(p.pat>0?"":" Это последняя цена.");
+    }
+    p.chat.push({w:1,t:r});
+    render();
+  },900);
+}
+
+function meet(id){
+  const p=market.find(x=>x.id==id);
+  if(!p)return;
+  if(!p.met){
+    p.met=1;p.hidden=false;p.chk={};
+    p.chat.push({w:2,t:"Вы встретились с продавцом и осмотрели телефон."});
+    notify("Встреча",p.seller+", "+p.loc);
+  }
+  inspId=id;render();
+}
+function closeInsp(){inspId=null;render()}
+function check(id,k){
+  const p=market.find(x=>x.id==id);
+  if(!p||!p.chk||p.chk[k])return;
+  p.chk[k]="run";render();
+  setTimeout(()=>{
+    const bad=p.defs.includes(k);
+    p.chk[k]=bad?"bad":"ok";st.chk++;
+    if(bad){
+      if(!p.known.includes(k))p.known.push(k);
+      p.floor=r100(p.floor-p.ask*0.04);
+      p.deal=0;p.pat=Math.max(p.pat,2);
+      p.chat.push({w:2,t:"Вы обнаружили дефект: "+DEF[k][0].toLowerCase()+". Можно сбить цену."});
+    }
+    render();
+  },1100);
+}
+
+function det(){
+  const el=$("det"),p=market.find(x=>x.id==viewId);
+  if(!p){el.classList.remove("on");return}
+  const old=el.querySelector(".dscroll"),y=old?old.scrollTop:0,b=badge(p);
+  el.innerHTML=`<div class="dscroll"><div class="dph">${photo(p)}<button class="rb l" onclick="closeAd()">‹</button><button class="rb r ${p.fav?"on":""}" onclick="fav(${p.id})">${HRT}</button></div>
+  <div class="dpad"><div class="dpr">${fmt(p.cur)} ₽ ${p.cur<p.ask?`<s class="mut">${fmt(p.ask)} ₽</s>`:""}</div>${b?`<span class="bd s">${b}</span>`:""}<h2>${ttl(p)}</h2>
+  <div class="grp">
+    <div class="row"><span>Состояние</span><b>${p.hidden?"Не указано":C[p.cond][0]}</b></div>
+    <div class="row"><span>${p.ios?"Ёмкость АКБ":"Аккумулятор"}</span><b>${p.hidden?"Не указано":batTxt(p)}</b></div>
+    <div class="row"><span>Память</span><b>${p.mem} ГБ</b></div>
+    <div class="row"><span>Цвет</span><b>${p.color[1]}</b></div>
+    ${p.known.length?`<div class="row"><span>Дефекты</span><b class="re">${p.known.map(k=>DEF[k][0]).join(", ")}</b></div>`:""}
+  </div>
+  <h3>Описание</h3><p>${DESC[p.hidden?"hid":p.cond]}</p>
+  <div class="sell"><i>${p.seller[0]}</i><div><b>${p.seller}</b><br><span class="mut">★ ${rt(p)} (${p.rc}) · ${p.loc}</span></div></div></div></div>
+  <div class="dbar"><button class="btn gray" onclick="openChat(${p.id})">Написать</button><button class="btn big" ${money<p.cur?"disabled":""} onclick="buy(${p.id})">Купить за ${fmt(p.cur)} ₽</button></div>`;
+  const n=el.querySelector(".dscroll");
+  if(n)n.scrollTop=y;
+  el.classList.add("on");
+}
+
+function chat(){
+  const el=$("chat"),p=market.find(x=>x.id==chatId);
+  if(!p){el.classList.remove("on");return}
+  const can=!p.deal&&p.pat>0&&!p.typing;
+  el.innerHTML=`<div class="chh"><button class="lnk" onclick="closeChat()">‹ Назад</button><div class="chn"><b>${p.seller}</b><span class="mut">${ttl(p)}</span></div><span class="chp">${fmt(p.cur)} ₽</span></div>
+  <div class="msgs" id="cm">${p.chat.map(m=>`<div class="m ${m.w===0?"me":m.w===1?"ot":"sy"}">${m.t}</div>`).join("")}${p.typing?'<div class="m ot ty"><u></u><u></u><u></u></div>':""}</div>
+  <div class="cf">${can
+    ?`<div class="chips">${[.95,.9,.85].map(f=>`<button class="chip" onclick="offer(${p.id},${r100(p.cur*f)})">${fmt(r100(p.cur*f))} ₽</button>`).join("")}</div>
+      <div class="cin"><input id="of${p.id}" type="number" inputmode="numeric" placeholder="Ваша цена"><button class="btn" onclick="offer(${p.id},$('of${p.id}').value)">Предложить</button></div>`
+    :`<p class="mut cn">${p.typing?"Продавец печатает…":p.deal?"Цена согласована":"Продавец больше не торгуется"}</p>`}
+  <div class="cin"><button class="btn gray" onclick="meet(${p.id})">Встретиться и осмотреть</button><button class="btn" ${money<p.cur?"disabled":""} onclick="buy(${p.id})">Купить за ${fmt(p.cur)} ₽</button></div></div>`;
+  const b=$("cm");
+  if(b)b.scrollTop=b.scrollHeight;
+  el.classList.add("on");
+}
+
+function insp(){
+  const el=$("insp"),p=market.find(x=>x.id==inspId);
+  if(!p){el.classList.remove("on");return}
+  const ck=p.chk||{},can=p.cond==="ok"||p.cond==="crack",n=CHK.filter(c=>ck[c[0]]&&ck[c[0]]!=="run").length;
+  el.innerHTML=`<div class="chh"><button class="lnk" onclick="closeInsp()">‹ Назад</button><div class="chn"><b>Осмотр телефона</b><span class="mut">${ttl(p)}</span></div></div>
+  <div class="dscroll"><div class="dpad">
+  <div class="card mine"><div class="mph">${photo(p)}</div><div class="mi"><b>${p.seller}, ${p.loc}</b>${pill(p.cond)}<div class="mut">${p.ios?"Ёмкость АКБ":"Аккумулятор"}: ${batTxt(p)}</div></div></div>
+  <h3>${can?"Проверено "+n+" из "+CHK.length:"Проверки"}</h3>
+  <div class="grp">${CHK.map(c=>{const s=ck[c[0]],bad=s==="bad";
+    return `<div class="row"><span>${c[1]}${bad?`<small class="re">${DEF[c[0]][0]}</small>`:""}</span>${!can?"<small>нельзя проверить</small>":s==="run"?'<i class="spin"></i>':s?`<b class="${bad?"re":"in"}">${bad?"Дефект":"В порядке"}</b>`:`<button class="btn sm" onclick="check(${p.id},'${c[0]}')">Проверить</button>`}</div>`}).join("")}</div>
+  <p class="mut">${can?"Всё, что вы не проверили, может оказаться браком. Осмотрите телефон тщательно, прежде чем платить.":"Телефон не включается или заблокирован: функции проверить не получится."}</p></div></div>
+  <div class="dbar"><button class="btn gray" onclick="toChat(${p.id})">Написать</button><button class="btn big" ${money<p.cur?"disabled":""} onclick="buy(${p.id})">Купить за ${fmt(p.cur)} ₽</button></div>`;
+  el.classList.add("on");
+}
+
+function setPrice(id,v){const p=byId(id);if(p&&+v>0)p.price=+v;save()}
+function list(id){
+  const p=byId(id);
+  const v=+$("pr"+id).value;
+  if(!p||!(v>0)){notify("Авито","Укажите цену");return}
+  p.price=v;p.listed=true;render();
+}
+function unlist(id){const p=byId(id);if(p){p.listed=false;render()}}
+
+function apply(p){
+  const j=p.job;
+  if(j==="bat")p.bat=100;
+  else if(j&&j[0]==="d"){const k=j.slice(2);p.defs=p.defs.filter(x=>x!==k);p.known=p.known.filter(x=>x!==k)}
+  else{
+    p.cond="ok";
+    const unk=p.defs.filter(k=>!p.known.includes(k));
+    if(unk.length){
+      p.known=p.known.concat(unk);p.brak=true;p.brakDay=day;
+      notify("Брак!","После ремонта обнаружено: "+unk.map(k=>DEF[k][0].toLowerCase()).join(", "));
+    }
+  }
+}
+function work(id,job){
+  const p=byId(id);
+  if(!p||p.busy)return;
+  const f=job==="fw"?FW:job==="bat"?BAT:job[0]==="d"?(p.known.includes(job.slice(2))?DEF[job.slice(2)][1]:0):FIX[p.cond];
+  const c=Math.round(p.base*f);
+  if(!(c>0))return;
+  if(money<c){notify("Банк","Недостаточно средств");return}
+  tr(-c,jl(job)+": "+p.name);
+  p.busy=1;p.job=job;p.t0=Date.now();p.listed=false;p.spent=(p.spent||0)+c;
+  render();
+  setTimeout(()=>finish(p.id),dur(job));
+}
+function finish(id){
+  const p=byId(id);
+  if(!p||!p.busy)return;
+  p.busy=0;
+  if(p.job==="fw")st.fw++;else st.rep++;
+  apply(p);
+  p.price=r100(pv(p));
+  notify(jl(p.job),p.name+" готов");
+  render();
+}
+
+function claim(id){
+  const p=byId(id);
+  if(!p||p.claiming||p.claimed)return;
+  p.claiming=Date.now();p.listed=false;
+  render();
+  setTimeout(()=>resolveClaim(id),3000);
+}
+function resolveClaim(id){
+  const p=byId(id);
+  if(!p||!p.claiming)return;
+  p.claiming=0;p.claimed=1;
+  const ok=true;
+  if(ok){
+    st.refund++;
+    tr(p.paid,"Возврат от Авито: "+p.name);
+    inv=inv.filter(x=>x!==p);
+    msgs.unshift({w:"Поддержка Авито",t:"Обращение одобрено. Вернули "+fmt(p.paid)+" ₽ за "+p.name+".",d:day,u:1});
+    notify("Поддержка Авито","Одобрено: возврат "+fmt(p.paid)+" ₽");
+  }else{
+    msgs.unshift({w:"Поддержка Авито",t:"Обращение отклонено: "+(p.wasMet?"вы осматривали телефон при встрече.":"недостаточно оснований для возврата."),d:day,u:1});
+    notify("Поддержка Авито","Обращение отклонено");
+  }
+  render();
+}
+
+function nextDay(){
+  day++;
+  for(const p of [...inv]){
+    if(!p.listed||p.busy)continue;
+    const r=p.price/real(p);
+    const ch=r<=.9?.8:r<=1?.5:r<=1.1?.25:.08;
+    if(Math.random()<ch){
+      tr(p.price,"Продажа: "+p.name);
+      sold++;prof+=p.price-p.paid-(p.spent||0);
+      msgs.unshift({w:NAMES[rnd(0,NAMES.length-1)],t:"Беру "+p.name+"! Спасибо, всё отлично.",d:day,u:1});
+      inv=inv.filter(x=>x!==p);
+      notify("Авито","Продан "+p.name+" за "+fmt(p.price)+" ₽");
+    }
+  }
+  msgs=msgs.slice(0,30);
+  if(!inv.length&&money<2000)notify("Игра","Деньги кончились. Сбросьте игру в настройках");
+  render();
+}
+
+function bar(p){
+  return `<div class="pb"><b style="animation:fill ${dur(p.job)}ms linear forwards;animation-delay:-${Date.now()-p.t0}ms"></b></div>`;
+}
+
+R.avito=()=>{
+  const un=msgs.filter(m=>m.u).length;
+  const W='<button class="lnk" onclick="nextDay()">Завтра ›</button>';
+  let nav="",h="";
+  if(tab===0){
+    nav=`<button class="lnk" onclick="sortTog()">${sortAsc?"Сначала дешёвые":"Сортировка"}</button>`+W;
+    const l=sortAsc?[...market].sort((a,b)=>a.ask-b.ask):market;
+    h=`<div class="tmr">Новые объявления через <b id="tmr">${tmrTxt()}</b></div><div class="grid">${l.map(card).join("")}</div>`;
+  }else if(tab===1){
+    nav="<h1>Избранное</h1>";
+    const l=market.filter(p=>p.fav);
+    h=l.length?`<div class="grid">${l.map(card).join("")}</div>`:'<div class="empty">Нажмите на сердечко у объявления, чтобы сохранить его</div>';
+  }else if(tab===2){
+    nav="<h1>Объявления</h1>"+W;
+    h=inv.map(p=>{
+      let act;
+      if(p.claiming)act=`<div class="pb"><b style="animation:fill 3000ms linear forwards;animation-delay:-${Date.now()-p.claiming}ms"></b></div><div class="mut">Поддержка Авито рассматривает обращение…</div>`;
+      else if(p.busy)act='<div class="mut">Телефон в работе…</div>';
+      else{
+        act=p.listed
+          ?`<div>Выставлен за <b>${fmt(p.price)} ₽</b></div><button class="btn gray" onclick="unlist(${p.id})">Снять</button>`
+          :`<input id="pr${p.id}" type="number" inputmode="numeric" value="${p.price}" onchange="setPrice(${p.id},this.value)"><button class="btn" onclick="list(${p.id})">Выставить</button>`;
+        if(p.brak&&!p.claimed&&day-p.brakDay<=3)act+=`<br><button class="btn red" onclick="claim(${p.id})">Обратиться в поддержку Авито</button>`;
+      }
+      return `<div class="card mine"><div class="mph">${photo(p)}</div><div class="mi"><b>${ttl(p)}</b>${pill(p.cond)}${p.brak?' <span class="pill broken">Брак</span>':""}
+      <div class="mut">АКБ: ${batTxt(p)}</div>${p.known.length?`<div class="mut re">${p.known.map(k=>DEF[k][0]).join(", ")}</div>`:""}
+      <div class="mut">Куплен за ${fmt(p.paid)} ₽. Стоит ~${fmt(pv(p))} ₽</div>${act}</div></div>`;
+    }).join("")||'<div class="empty">У вас пока нет телефонов. Купите первый в поиске</div>';
+  }else if(tab===3){
+    nav="<h1>Сообщения</h1>";
+    h=msgs.length?`<div class="grp">${msgs.map(m=>`<div class="row"><span><b>${m.w}</b><small>${m.t}</small></span><small>День ${m.d}</small></div>`).join("")}</div>`:'<div class="empty">Сообщений пока нет</div>';
+  }else{
+    nav="<h1>Профиль</h1>";
+    h=`<div class="sell"><i>М</i><div><b>Мой профиль</b><br><span class="mut">★ 5,0</span></div></div>
+    <div class="grp"><div class="row"><span>Продано</span><b>${sold}</b></div>
+    <div class="row"><span>Прибыль с продаж</span><b class="${prof<0?"":"in"}">${prof<0?"−":"+"}${fmt(Math.abs(prof))} ₽</b></div>
+    <div class="row"><span>День</span><b>${day}</b></div></div>`;
+  }
+  $("n-avito").innerHTML=nav;
+  $("c-avito").innerHTML=h;
+  const tb=[["Поиск",'<i class="lg">'+AVT+'</i>'],["Избранное",HRT],["Объявления",ICL],["Сообщения",ICM],["Профиль",'<b class="ava">М</b>']];
+  $("tabs-avito").innerHTML=tb.map((t,i)=>`<button class="${tab===i?"on":""}" onclick="tab=${i};render()"><span class="ti">${t[1]}${i===3&&un&&tab!==3?`<em>${un}</em>`:""}</span>${t[0]}</button>`).join("");
+  if(tab===3)msgs.forEach(m=>{m.u=0});
+  det();chat();insp();
+};
+
+R.repair=()=>{
+  const l=inv.filter(p=>p.busy?p.job!=="fw":(p.cond!=="ok"||p.bat<85||p.known.length));
+  $("c-repair").innerHTML=l.map(p=>{
+    let body="";
+    if(p.busy)body=bar(p)+`<p class="mut">${jl(p.job)}…</p>`;
+    else if(p.cond==="locked")body='<p class="mut">Заблокирован: ремонт не поможет. Нужна прошивка.</p>';
+    else{
+      if(p.cond!=="ok"){const c=Math.round(p.base*FIX[p.cond]);body+=`<button class="btn" ${money<c?"disabled":""} onclick="work(${p.id},'fix')">Починить за ${fmt(c)} ₽</button>`}
+      if(p.bat<85){const c=Math.round(p.base*BAT);body+=`<button class="btn gray" ${money<c?"disabled":""} onclick="work(${p.id},'bat')">Заменить АКБ за ${fmt(c)} ₽</button>`}
+      p.known.forEach(k=>{const c=Math.round(p.base*DEF[k][1]);body+=`<button class="btn gray" ${money<c?"disabled":""} onclick="work(${p.id},'d:${k}')">${DEF[k][0]}: починить (${fmt(c)} ₽)</button>`});
+    }
+    return `<div class="card"><div class="top"><b>${ttl(p)}</b>${pill(p.cond)}</div><p class="mut">АКБ: ${batTxt(p)}</p>${body}</div>`;
+  }).join("")||'<div class="empty">Нечего чинить. Купите телефон в Авито</div>';
+};
+
+function fwStep(p){
+  const k=fwS.step;
+  let h=`<div class="steps">${[0,1,2,3].map(i=>`<i class="sd ${i<k?"ok":i===k?"on":""}"></i>`).join("")}</div>`;
+  if(k===0)h+=`<p>1. Подключите телефон к компьютеру кабелем.</p><button class="btn" onclick="fwTap(0)">Подключить кабель</button>`;
+  else if(k===1)h+=`<p>2. Сначала нажмите «Громкость +», затем «Громкость −».</p><div class="cin"><button class="btn gray" onclick="fwTap('up')">Громкость +</button><button class="btn gray" onclick="fwTap('down')">Громкость −</button></div>`;
+  else if(k===2)h+=`<p>Теперь нажмите «Громкость −».</p><div class="cin"><button class="btn gray" onclick="fwTap('up')">Громкость +</button><button class="btn gray" onclick="fwTap('down')">Громкость −</button></div>`;
+  else h+=`<p>3. Зажмите боковую кнопку и держите 4 секунды, пока не появится экран восстановления.</p><button class="btn green hold" id="fwhold" onpointerdown="holdStart()" onpointerup="holdEnd()" onpointerleave="holdEnd()" onpointercancel="holdEnd()" oncontextmenu="return false"><span class="hb2" id="fwb"></span>Держите боковую кнопку</button>`;
+  return h;
+}
+function fwBegin(id){fwS={id:id,step:0};render()}
+function fwTap(x){
+  if(!fwS)return;
+  const k=fwS.step;
+  if(k===0&&x===0)fwS.step=1;
+  else if(k===1&&x==="up")fwS.step=2;
+  else if(k===2&&x==="down")fwS.step=3;
+  else if(k>0){fwS.step=1;notify("Прошивка","Неверная последовательность. Начните с «Громкость +»")}
+  render();
+}
+function holdStart(){
+  if(!fwS||fwS.step!==3||holdT)return;
+  const b=$("fwb");
+  if(b){b.style.transition="width 4s linear";b.style.width="100%"}
+  holdT=setTimeout(()=>{holdT=null;fwFlash()},4000);
+}
+function holdEnd(){
+  if(!holdT)return;
+  clearTimeout(holdT);holdT=null;
+  const b=$("fwb");
+  if(b){b.style.transition="none";b.style.width="0"}
+}
+function fwFlash(){
+  const p=fwS?byId(fwS.id):null;
+  fwS=null;
+  if(!p||p.cond!=="locked"||p.busy)return;
+  p.busy=1;p.job="fw";p.t0=Date.now();p.listed=false;
+  render();
+  setTimeout(()=>finish(p.id),dur("fw"));
+}
+
+R.fw=()=>{
+  const l=inv.filter(p=>p.cond==="locked"||(p.busy&&p.job==="fw"));
+  $("c-fw").innerHTML=l.map(p=>{
+    let body;
+    if(p.busy)body=bar(p)+'<p class="mut">Идёт прошивка. Не отключайте телефон…</p>';
+    else if(fwS&&fwS.id===p.id)body=fwStep(p);
+    else body=`<p class="mut">Прошивка бесплатная, но всё придётся делать самому: подключить кабель и ввести телефон в режим восстановления.</p><button class="btn green" onclick="fwBegin(${p.id})">Начать прошивку</button>`;
+    return `<div class="card"><div class="top"><b>${ttl(p)}</b>${pill("locked")}</div>${body}</div>`;
+  }).join("")||'<div class="empty">Заблокированных телефонов нет</div>';
+};
+
+R.quests=()=>{
+  $("c-quests").innerHTML=QUESTS.map(q=>{
+    const v=Math.max(0,Math.min(q.n,q.v())),done=qdone.includes(q.id),ok=v>=q.n;
+    return `<div class="card"><div class="top"><b>${q.t}</b><span class="price in">+${fmt(q.r)} ₽</span></div><p class="mut">${q.d}</p>
+    <div class="pb"><b class="qb" style="width:${v/q.n*100}%"></b></div>
+    <div class="top"><span class="mut">${q.n>=1000?fmt(v)+" / "+fmt(q.n)+" ₽":v+" / "+q.n}</span>${done?'<span class="mut">Выполнено</span>':`<button class="btn sm green" ${ok?"":"disabled"} onclick="claimQ('${q.id}')">Забрать</button>`}</div></div>`;
+  }).join("");
+};
+function claimQ(id){
+  const q=QUESTS.find(x=>x.id===id);
+  if(!q||qdone.includes(id)||q.v()<q.n)return;
+  qdone.push(id);
+  tr(q.r,"Задание: "+q.t);
+  notify("Задание выполнено","+"+fmt(q.r)+" ₽: "+q.t);
+  render();
+}
+
+R.bank=()=>{
+  $("c-bank").innerHTML=`<div class="bcard"><span>Перекуп Банк</span><b>${fmt(money)} ₽</b><em>•••• 4217</em></div>
+  <div class="two"><div class="card"><span class="mut">Доходы</span><span class="num in">+${fmt(inc)} ₽</span></div><div class="card"><span class="mut">Расходы</span><span class="num">−${fmt(exp)} ₽</span></div></div>
+  <h3>Операции</h3><div class="grp">${tx.map(t=>`<div class="row"><span>${t.t}<small>День ${t.d}</small></span><b class="${t.a>0?"in":""}">${t.a>0?"+":"−"}${fmt(Math.abs(t.a))} ₽</b></div>`).join("")}</div>`;
+};
+
+R.set=()=>{
+  $("c-set").innerHTML=`<h3>Обои</h3><div class="walls">${WALLS.map((w,i)=>`<button class="wl ${i===wall?"on":""}" style="background:${w}" onclick="setWall(${i})"></button>`).join("")}</div>
+  <div class="grp"><div class="row"><span>Тёмная тема</span><label class="sw"><input type="checkbox" ${dark?"checked":""} onchange="setDark(this.checked)"><s></s></label></div></div>
+  <div class="grp"><button class="row red" onclick="resetGame()">Сбросить игру</button></div>
+  <div class="grp"><div class="row"><span>Версия</span><span class="mut">Бета 1</span></div></div>`;
+};
+function setWall(i){wall=i;$("phone").style.background=WALLS[i];save();R.set()}
+
+function setDark(v){dark=v;$("phone").classList.toggle("dark",v);save()}
+function resetGame(){
+  if(confirm("Сбросить весь прогресс?")){initState();render();notify("Настройки","Игра начата заново")}
+}
+
+function widget(){
+  $("widget").innerHTML=`<span>Баланс</span><b>${fmt(money)} ₽</b><span>Телефонов: ${inv.length}</span>`;
+}
+function render(){
+  if(cur&&R[cur])R[cur]();
+  widget();
+  $("clk").textContent=timeStr();
+  save();
+}
+
+function openApp(id,el){
+  const r=el.getBoundingClientRect(),s=$("phone").getBoundingClientRect(),a=$("app-"+id);
+  a.style.transformOrigin=(r.left+r.width/2-s.left)+"px "+(r.top+r.height/2-s.top)+"px";
+  cur=id;
+  render();
+  a.classList.add("open","fresh");
+  $("phone").classList.add("inapp");
+  setTimeout(()=>a.classList.remove("fresh"),900);
+}
+function home(){
+  if(!cur)return;
+  viewId=chatId=inspId=null;["det","chat","insp"].forEach(i=>$(i).classList.remove("on"));
+  $("app-"+cur).classList.remove("open");
+  $("phone").classList.remove("inapp");
+  cur=null;
+}
+
+if(!load())initState();
+$("phone").classList.toggle("dark",dark);
+$("phone").style.background=WALLS[wall];
+$("ico-av").innerHTML=AVSVG;
+inv.filter(p=>p.claiming).forEach(p=>resolveClaim(p.id));
+setInterval(tick,1000);
+render();
+</script>
+</body>
+</html>
